@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Release artifacts (distribute via GitHub Releases instead)
+/dist/
