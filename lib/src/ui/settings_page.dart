@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_scope.dart';
 import '../backup/backup_service.dart';
 import '../data/models.dart';
+import 'guide_page.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
 import 'widgets/relative_time.dart';
@@ -277,6 +278,35 @@ class _SettingsPageState extends State<SettingsPage> {
                             color: AppTheme.muted(context),
                             height: 1.6,
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _Section(
+                    title: '帮助',
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('入门教程', style: theme.textTheme.titleMedium),
+                              const SizedBox(height: 3),
+                              Text(
+                                '五分钟了解怎么记录、怎么关联、怎么带到手机上。',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppTheme.muted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        OutlinedButton.icon(
+                          onPressed: () => openGuide(context),
+                          icon: const Icon(Icons.menu_book_outlined, size: 18),
+                          label: const Text('打开'),
                         ),
                       ],
                     ),

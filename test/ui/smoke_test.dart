@@ -76,6 +76,7 @@ void main() {
                 onSelectUnfiled: (_) {},
                 onSelectTopic: (_, _) {},
                 onOpenSettings: () {},
+                onOpenGuide: () {},
               ),
             ),
             Expanded(

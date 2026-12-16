@@ -214,10 +214,10 @@ class EntryDetailPanel extends StatelessWidget {
                 const SizedBox(height: 26),
               ],
               _Section(
-                title: '心得',
+                title: '心得/知识库',
                 child: entry.notes.trim().isEmpty
                     ? Text(
-                        '还没有写下心得。',
+                        '还没有写下内容。',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppTheme.muted(context),
                         ),

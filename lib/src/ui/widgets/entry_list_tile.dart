@@ -84,7 +84,7 @@ class EntryListTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  item.snippet.isEmpty ? '（还没有写下心得）' : item.snippet,
+                  item.snippet.isEmpty ? '（还没有内容）' : item.snippet,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(

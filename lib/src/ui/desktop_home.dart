@@ -6,6 +6,7 @@ import '../data/models.dart';
 import 'entry_detail_page.dart';
 import 'entry_editor_page.dart';
 import 'entry_list_pane.dart';
+import 'guide_page.dart';
 import 'library_filter.dart';
 import 'settings_page.dart';
 import 'sidebar.dart';
@@ -125,6 +126,7 @@ class _DesktopHomeState extends State<DesktopHome> {
                       LibrarySelection.topic(domainId, topicId),
                     ),
                     onOpenSettings: _openSettings,
+                    onOpenGuide: () => openGuide(context),
                   ),
                 ),
                 VerticalDivider(width: 1, color: AppTheme.hairline(context)),

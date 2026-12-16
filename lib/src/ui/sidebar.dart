@@ -17,6 +17,7 @@ class Sidebar extends StatefulWidget {
     required this.onSelectUnfiled,
     required this.onSelectTopic,
     required this.onOpenSettings,
+    required this.onOpenGuide,
   });
 
   final SidebarData data;
@@ -27,6 +28,7 @@ class Sidebar extends StatefulWidget {
   final ValueChanged<String> onSelectUnfiled;
   final void Function(String domainId, String topicId) onSelectTopic;
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenGuide;
 
   @override
   State<Sidebar> createState() => _SidebarState();
@@ -318,12 +320,23 @@ class _SidebarState extends State<Sidebar> {
           ),
           Divider(height: 1, color: AppTheme.hairline(context)),
           Padding(
-            padding: const EdgeInsets.all(10),
-            child: _NavTile(
-              icon: Icons.settings_outlined,
-              label: '设置与数据',
-              selected: false,
-              onTap: widget.onOpenSettings,
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+            child: Column(
+              children: [
+                _NavTile(
+                  icon: Icons.menu_book_outlined,
+                  label: '入门教程',
+                  selected: false,
+                  onTap: widget.onOpenGuide,
+                ),
+                const SizedBox(height: 2),
+                _NavTile(
+                  icon: Icons.settings_outlined,
+                  label: '设置与数据',
+                  selected: false,
+                  onTap: widget.onOpenSettings,
+                ),
+              ],
             ),
           ),
         ],

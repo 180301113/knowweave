@@ -11,6 +11,7 @@ import 'widgets/common.dart';
 import 'widgets/entry_link_picker.dart';
 import 'widgets/file_helpers.dart';
 import 'widgets/markdown_view.dart';
+import 'widgets/scroll_sync.dart';
 import 'widgets/tag_input.dart';
 
 class EntryEditorPage extends StatefulWidget {
@@ -26,6 +27,12 @@ class EntryEditorPage extends StatefulWidget {
 class _EntryEditorPageState extends State<EntryEditorPage> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
+  final ScrollController _editorScroll = ScrollController();
+  final ScrollController _previewScroll = ScrollController();
+  late final ScrollSync _scrollSync = ScrollSync(
+    a: _editorScroll,
+    b: _previewScroll,
+  );
   final List<_LinkRow> _links = [];
   final List<String> _pendingImages = [];
 
@@ -50,6 +57,8 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     _titleController.addListener(_markDirty);
     _notesController.addListener(_markDirty);
     _notesController.addListener(_refreshPreview);
+    // Touch the lazy field so both controllers start in sync.
+    _scrollSync;
   }
 
   void _refreshPreview() {
@@ -126,6 +135,9 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
   void dispose() {
     _titleController.dispose();
     _notesController.dispose();
+    _scrollSync.dispose();
+    _editorScroll.dispose();
+    _previewScroll.dispose();
     for (final link in _links) {
       link.dispose();
     }
@@ -429,20 +441,26 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
                                 _buildSources(theme),
                                 const SizedBox(height: 26),
                                 if (wide)
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        flex: 6,
-                                        child: _buildNotes(theme),
-                                      ),
-                                      const SizedBox(width: 18),
-                                      Expanded(
-                                        flex: 5,
-                                        child: _buildPreview(theme),
-                                      ),
-                                    ],
+                                  SizedBox(
+                                    height: _notesPaneHeight(context),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(
+                                          flex: 6,
+                                          child: _buildNotes(theme),
+                                        ),
+                                        const SizedBox(width: 18),
+                                        Expanded(
+                                          flex: 5,
+                                          child: _buildPreview(
+                                            theme,
+                                            scrollable: true,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   )
                                 else ...[
                                   _buildNotesToolbar(theme, compact: true),
@@ -638,15 +656,21 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     );
   }
 
+  /// Height of the side-by-side editor/preview area on wide screens.
+  double _notesPaneHeight(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height * 0.62;
+    return height.clamp(420.0, 760.0);
+  }
+
   Widget _buildNotes(ThemeData theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionLabel('心得'),
+        SectionLabel('心得/知识库'),
         const SizedBox(height: 8),
         _buildNotesToolbar(theme),
         const SizedBox(height: 8),
-        _buildNotesField(),
+        Expanded(child: _buildNotesField(expanded: true)),
       ],
     );
   }
@@ -717,11 +741,14 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     );
   }
 
-  Widget _buildNotesField() {
+  Widget _buildNotesField({bool expanded = false}) {
     return TextField(
       controller: _notesController,
-      minLines: 16,
-      maxLines: 40,
+      scrollController: expanded ? _editorScroll : null,
+      expands: expanded,
+      minLines: expanded ? null : 16,
+      maxLines: expanded ? null : 40,
+      textAlignVertical: expanded ? TextAlignVertical.top : null,
       keyboardType: TextInputType.multiline,
       textInputAction: TextInputAction.newline,
       style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.75),
@@ -732,45 +759,73 @@ class _EntryEditorPageState extends State<EntryEditorPage> {
     );
   }
 
-  Widget _buildPreview(ThemeData theme) {
+  Widget _buildPreview(ThemeData theme, {bool scrollable = false}) {
+    final content = _notesController.text.trim().isEmpty
+        ? Text(
+            '心得/知识库预览会显示在这里。',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppTheme.muted(context),
+            ),
+          )
+        : MarkdownView(data: _notesController.text);
+
+    final header = Row(
+      children: [
+        Icon(
+          Icons.visibility_outlined,
+          size: 15,
+          color: AppTheme.muted(context),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '预览',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: AppTheme.muted(context),
+            letterSpacing: 0.8,
+          ),
+        ),
+      ],
+    );
+
+    final decoration = BoxDecoration(
+      color: theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: theme.colorScheme.outlineVariant),
+    );
+
+    if (scrollable) {
+      return Container(
+        decoration: decoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+              child: header,
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: Scrollbar(
+                controller: _previewScroll,
+                child: SingleChildScrollView(
+                  controller: _previewScroll,
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+                  child: content,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       constraints: const BoxConstraints(minHeight: 300),
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+      decoration: decoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.visibility_outlined,
-                size: 15,
-                color: AppTheme.muted(context),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '预览',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: AppTheme.muted(context),
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _notesController.text.trim().isEmpty
-              ? Text(
-                  '心得预览会显示在这里。',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.muted(context),
-                  ),
-                )
-              : MarkdownView(data: _notesController.text),
-        ],
+        children: [header, const SizedBox(height: 12), content],
       ),
     );
   }

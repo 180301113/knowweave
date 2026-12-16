@@ -7,7 +7,7 @@ import 'src/data/library_repository.dart';
 import 'src/ui/home_shell.dart';
 import 'src/ui/theme.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final database = openAppDatabase();
@@ -25,7 +25,7 @@ Future<void> main() async {
       backup: backup,
       supportPath: supportPath,
       themeMode: themeMode,
-      child: const KnowHubApp(),
+      child: KnowHubApp(openGuideOnStart: args.contains('--guide')),
     ),
   );
 }
@@ -37,7 +37,9 @@ ThemeMode _parseThemeMode(String? value) => switch (value) {
 };
 
 class KnowHubApp extends StatelessWidget {
-  const KnowHubApp({super.key});
+  const KnowHubApp({super.key, this.openGuideOnStart = false});
+
+  final bool openGuideOnStart;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +55,7 @@ class KnowHubApp extends StatelessWidget {
         locale: const Locale('zh', 'CN'),
         supportedLocales: const [Locale('zh', 'CN')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const HomeShell(),
+        home: HomeShell(openGuideOnStart: openGuideOnStart),
       ),
     );
   }
